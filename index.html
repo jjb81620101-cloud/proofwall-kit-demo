@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofWall Studio — Live Interactive Demo (Masonry, Bento &amp; Marquee)</title>
+  <meta name="description" content="Interactive demo of ProofWall Studio. Build &amp; export zero-dependency Wall of Love testimonial embeds offline. Replace $19–$50/mo subscriptions for $9 one-time." />
+  <style>
+    :root {
+      --bg: #090b10;
+      --bar: #111520;
+      --border: #252b3b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --cta: #a3e635;
+      --cta-ink: #0b0f05;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .demo-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(17, 21, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.32);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 3px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--accent); color: #fff; }
+    .vp-btn, .lock-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .vp-btn.active { color: var(--text); border-color: #475569; background: #1e2333; }
+    .lock-btn { color: #cbd5e1; }
+    .lock-btn:hover { border-color: #6366f1; color: #fff; }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cta);
+      color: var(--cta-ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      box-shadow: 0 4px 16px rgba(163, 230, 53, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .cta-btn:hover { transform: translateY(-1px); }
+
+    .stage {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .frame {
+      width: 100%;
+      transition: max-width 0.25s ease;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .frame.mobile { max-width: 410px; }
+
+    .demo-banner {
+      max-width: 1120px;
+      width: 100%;
+      background: #121622;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    .demo-banner strong { color: #fff; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 13, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-bg.open { display: grid; }
+    .modal-card {
+      max-width: 460px;
+      width: 100%;
+      background: #121622;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-card h3 { font-size: 18px; }
+    .modal-card p { font-size: 14px; line-height: 1.55; color: var(--muted); }
+    .modal-card ul { padding-left: 18px; font-size: 13.5px; color: #cbd5e1; line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <div class="brand">
+      <div class="brand-mark">PW</div>
+      <span>ProofWall Studio</span>
+      <span class="pill">Read-Only Interactive Demo</span>
+    </div>
+
+    <div class="controls">
+      <div class="tabs" role="group" aria-label="Layout">
+        <button class="tab active" data-layout="masonry">Masonry</button>
+        <button class="tab" data-layout="bento">Bento</button>
+        <button class="tab" data-layout="marquee">Marquee</button>
+      </div>
+      <div class="tabs" role="group" aria-label="Theme">
+        <button class="tab active" data-theme="obsidian">Obsidian</button>
+        <button class="tab" data-theme="paper">Warm Paper</button>
+        <button class="tab" data-theme="indigo">Glass Indigo</button>
+      </div>
+      <button class="vp-btn active" data-vp="desktop">Desktop</button>
+      <button class="vp-btn" data-vp="mobile">Mobile</button>
+      <button class="lock-btn" id="btnUnlockPrompt">🔒 Export HTML / Edit Cards</button>
+    </div>
+
+    <a class="cta-btn" href="https://jjb816.gumroad.com/l/proofwall-kit" target="_blank" rel="noopener">
+      Get ProofWall Studio — $9 →
+    </a>
+  </header>
+
+  <main class="stage">
+    <div class="demo-banner">
+      <div>
+        <strong>Interactive Preview:</strong> Switch between <strong>Masonry, Bento &amp; Marquee</strong> layouts and 3 themes above. Full visual editor, local avatar uploader, JSON backup &amp; 1-click embed export are included in the $9 offline download.
+      </div>
+      <a class="cta-btn" href="https://jjb816.gumroad.com/l/proofwall-kit" target="_blank" rel="noopener">Buy Once ($9) — $0/mo Forever</a>
+    </div>
+
+    <div class="frame" id="demoFrame">
+      <div id="demoMount"></div>
+    </div>
+  </main>
+
+  <div class="modal-bg" id="unlockModal">
+    <div class="modal-card">
+      <h3>Unlock the Full Offline ProofWall Studio</h3>
+      <p>This live GitHub Pages preview is read-only. Download the complete offline tool on Gumroad for <strong>$9 one-time</strong> (no monthly SaaS subscription):</p>
+      <ul>
+        <li>Add, edit, pin, duplicate &amp; reorder unlimited testimonials</li>
+        <li>Upload &amp; auto-compress local avatar images into self-contained embeds</li>
+        <li>1-click <strong>Copy HTML/CSS Embed Snippet</strong> &amp; <strong>Download Standalone HTML</strong></li>
+        <li>JSON backup &amp; commercial client-use license included</li>
+      </ul>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+        <button class="vp-btn" id="btnCloseUnlock">Keep Exploring</button>
+        <a class="cta-btn" href="https://jjb816.gumroad.com/l/proofwall-kit" target="_blank" rel="noopener">Get ProofWall Studio ($9) →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const cfg = {
+        layout: "masonry",
+        theme: "obsidian",
+        accent: "#6366f1",
+        radius: 16,
+        maxWidth: 1120,
+        marqueeSpeed: 36,
+        showHeader: true,
+        eyebrow: "★ 4.9/5 Average Rating from 240+ Indie Makers",
+        heading: "Loved by builders who ship fast",
+        subheading: "Real customer stories collected across X, Product Hunt, and email — zero monthly embed fees.",
+        showStars: true,
+        showPlatforms: true,
+        showDates: true
+      };
+
+      const items = [
+        {
+          name: "Maya Lin",
+          handle: "@mayalin_builds • Founder, ShipFastNotes",
+          quote: "We cancelled our $39/mo testimonial SaaS the same afternoon. ==Our landing page conversion jumped 18%== within a week of adding the Bento wall.",
+          platform: "x",
+          stars: 5,
+          date: "+18% Signups",
+          pinned: true
+        },
+        {
+          name: "David Kowalski",
+          handle: "Product Designer @ Linearly",
+          quote: "Finally a social proof builder that doesn't inject a 400KB tracker script onto my marketing site. Clean CSS, crisp typography, ==instant Lighthouse 100==.",
+          platform: "producthunt",
+          stars: 5,
+          date: "Product Hunt",
+          pinned: false
+        },
+        {
+          name: "Elena Rostova",
+          handle: "Growth Lead, MetricPulse",
+          quote: "I dropped the exported snippet into Webflow in under 60 seconds. ==Zero layout shift== on mobile and the highlight tags pull eyes straight to the ROI.",
+          platform: "linkedin",
+          stars: 5,
+          date: "Verified Pro",
+          pinned: false
+        },
+        {
+          name: "Noah Takahashi",
+          handle: "@noahships • Indie Maker",
+          quote: "The Marquee mode right below our pricing table looks like a $5k agency build. Worth 10x the price just for the ==one-time ownership==.",
+          platform: "x",
+          stars: 5,
+          date: "2 days ago",
+          pinned: false
+        },
+        {
+          name: "Sofia Alvarez",
+          handle: "Freelance Web Consultant",
+          quote: "I now include a ProofWall section for every client landing page I deliver. No awkward recurring software pitch to explain to clients.",
+          platform: "direct",
+          stars: 5,
+          date: "Agency Client",
+          pinned: false
+        },
+        {
+          name: "Liam O'Connor",
+          handle: "CTO, StackLedger",
+          quote: "==Warm Paper theme== blended seamlessly into our editorial docs and changelog. Love having JSON backup right on disk.",
+          platform: "g2",
+          stars: 5,
+          date: "G2 Review",
+          pinned: false
+        },
+        {
+          name: "Priya Nair",
+          handle: "Course Creator • 14k Subscribers",
+          quote: "Swapped out bloated screenshot collages for searchable, crisp text cards. ==Mobile readers actually read them now.==",
+          platform: "trustpilot",
+          stars: 5,
+          date: "Verified",
+          pinned: false
+        },
+        {
+          name: "Marcus Vance",
+          handle: "u/mvance_dev",
+          quote: "Offline-first HTML tool that just works. Opened it locally, loaded my tweets, exported the embed, done.",
+          platform: "reddit",
+          stars: 5,
+          date: "r/SideProject",
+          pinned: false
+        }
+      ];
+
+      const PLATFORM_META = {
+        x: { label: "X", color: "#94a3b8", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>' },
+        producthunt: { label: "Product Hunt", color: "#ff6154", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1.4 12.2H10v3.3H8V6.5h5.4a3.85 3.85 0 0 1 0 7.7zm0-5.7H10v3.7h3.4a1.85 1.85 0 0 0 0-3.7z"/></svg>' },
+        linkedin: { label: "LinkedIn", color: "#38bdf8", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>' },
+        g2: { label: "G2", color: "#fb7185", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="12" cy="12" r="9" opacity="0.22"/><path d="M12 5a7 7 0 1 0 6.71 9h-3.6A3.6 3.6 0 1 1 12 8.4c1.1 0 2.08.49 2.74 1.26l2.44-2.44A6.96 6.96 0 0 0 12 5z"/></svg>' },
+        trustpilot: { label: "Trustpilot", color: "#22c55e", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>' },
+        reddit: { label: "Reddit", color: "#fb923c", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="12" cy="13" r="8"/><circle cx="9.2" cy="12.5" r="1.2" fill="#0b0d12"/><circle cx="14.8" cy="12.5" r="1.2" fill="#0b0d12"/></svg>' },
+        direct: { label: "Verified Email", color: "#a78bfa", svg: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>' }
+      };
+
+      const GRADIENTS = [
+        "linear-gradient(135deg, #6366f1, #ec4899)",
+        "linear-gradient(135deg, #0ea5e9, #6366f1)",
+        "linear-gradient(135deg, #10b981, #06b6d4)",
+        "linear-gradient(135deg, #f59e0b, #ef4444)",
+        "linear-gradient(135deg, #8b5cf6, #06b6d4)"
+      ];
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function fmtQuote(s) {
+        return esc(s).replace(/==(.+?)==/g, '<mark class="pw-mark">$1</mark>');
+      }
+      function initials(name) {
+        const p = name.trim().split(/\s+/);
+        return p.length > 1 ? (p[0][0] + p[p.length - 1][0]).toUpperCase() : p[0].slice(0, 2).toUpperCase();
+      }
+      function grad(name) {
+        let sum = 0;
+        for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+        return GRADIENTS[sum % GRADIENTS.length];
+      }
+
+      function css() {
+        const themes = {
+          obsidian: { bg: "#090b10", card: "#111520", border: "rgba(255,255,255,0.09)", text: "#f8fafc", muted: "#94a3b8", quote: "#e2e8f0", markBg: "rgba(99,102,241,0.22)", markText: "#f8fafc", pillBg: "rgba(99,102,241,0.14)", pillBorder: "rgba(99,102,241,0.35)", pillText: "#c7d2fe", shadow: "0 12px 30px rgba(0,0,0,0.32)" },
+          paper: { bg: "#faf7f2", card: "#ffffff", border: "rgba(28,25,23,0.1)", text: "#1c1917", muted: "#78716c", quote: "#292524", markBg: "rgba(99,102,241,0.14)", markText: "#1c1917", pillBg: "rgba(99,102,241,0.1)", pillBorder: "rgba(99,102,241,0.28)", pillText: "#4f46e5", shadow: "0 8px 24px rgba(28,25,23,0.06)" },
+          indigo: { bg: "linear-gradient(135deg, #121026 0%, #1c173d 55%, #0f172a 100%)", card: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.14)", text: "#f8fafc", muted: "#cbd5e1", quote: "#f1f5f9", markBg: "rgba(99,102,241,0.32)", markText: "#ffffff", pillBg: "rgba(99,102,241,0.22)", pillBorder: "rgba(99,102,241,0.45)", pillText: "#e0e7ff", shadow: "0 14px 36px rgba(10,8,28,0.4)" }
+        };
+        const t = themes[cfg.theme];
+        return `.pw-root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:${t.bg};color:${t.text};padding:52px 20px;overflow:hidden}
+.pw-inner{max-width:1120px;margin:0 auto}
+.pw-header{text-align:center;max-width:680px;margin:0 auto 38px}
+.pw-eyebrow{display:inline-flex;font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:999px;background:${t.pillBg};border:1px solid ${t.pillBorder};color:${t.pillText};margin-bottom:14px}
+.pw-heading{margin:0 0 12px;font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-0.025em;line-height:1.15;color:${t.text}}
+.pw-sub{margin:0;font-size:16px;line-height:1.6;color:${t.muted}}
+.pw-card{background:${t.card};border:1px solid ${t.border};border-radius:16px;padding:20px;box-shadow:${t.shadow};display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(10px);transition:transform .2s ease}
+.pw-card:hover{transform:translateY(-2px)}
+.pw-card-top{display:flex;align-items:center;justify-content:space-between}
+.pw-stars{color:#fbbf24;font-size:14px;letter-spacing:1px}
+.pw-quote{margin:0;font-size:14.5px;line-height:1.62;color:${t.quote};flex:1}
+.pw-mark{background:${t.markBg};color:${t.markText};padding:1px 5px;border-radius:5px;font-weight:600}
+.pw-author{display:flex;align-items:center;gap:11px}
+.pw-avatar{width:38px;height:38px;border-radius:999px;flex-shrink:0;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.pw-author-meta{min-width:0;flex:1}
+.pw-name{font-size:13.5px;font-weight:700;color:${t.text}}
+.pw-handle{font-size:12px;color:${t.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-date{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:${t.pillBg};color:${t.pillText};white-space:nowrap}
+.pw-layout-masonry{column-count:3;column-gap:18px}
+.pw-layout-masonry .pw-card{break-inside:avoid;margin-bottom:18px}
+@media(max-width:960px){.pw-layout-masonry{column-count:2}}
+@media(max-width:620px){.pw-layout-masonry{column-count:1}}
+.pw-layout-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:18px}
+.pw-layout-bento .pw-card-hero{grid-column:span 2;padding:26px;border-color:rgba(99,102,241,0.45)}
+.pw-layout-bento .pw-card-hero .pw-quote{font-size:17px;line-height:1.55}
+@media(max-width:900px){.pw-layout-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.pw-layout-bento{grid-template-columns:1fr}.pw-layout-bento .pw-card-hero{grid-column:span 1}}
+.pw-layout-marquee{display:flex;flex-direction:column;gap:18px;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+.pw-marquee-row{overflow:hidden}
+.pw-marquee-track{display:flex;gap:18px;width:max-content;animation:pw-left 36s linear infinite}
+.pw-marquee-row.is-reverse .pw-marquee-track{animation-name:pw-right}
+.pw-marquee-row:hover .pw-marquee-track{animation-play-state:paused}
+.pw-marquee-track .pw-card{width:340px;flex-shrink:0}
+@keyframes pw-left{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes pw-right{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}`;
+      }
+
+      function card(it, isHero) {
+        const p = PLATFORM_META[it.platform];
+        return `<article class="pw-card${isHero ? " pw-card-hero" : ""}">
+  <div class="pw-card-top">
+    <div class="pw-stars">★★★★★</div>
+    <span style="color:${p.color}" title="${p.label}">${p.svg}</span>
+  </div>
+  <blockquote class="pw-quote">${fmtQuote(it.quote)}</blockquote>
+  <footer class="pw-author">
+    <div class="pw-avatar" style="background:${grad(it.name)}">${initials(it.name)}</div>
+    <div class="pw-author-meta">
+      <div class="pw-name">${esc(it.name)}</div>
+      <div class="pw-handle">${esc(it.handle)}</div>
+    </div>
+    <span class="pw-date">${esc(it.date)}</span>
+  </footer>
+</article>`;
+      }
+
+      function render() {
+        let body = "";
+        if (cfg.layout === "marquee") {
+          const r1 = items.slice(0, 4).map(it => card(it, false)).join("");
+          const r2 = items.slice(4).map(it => card(it, false)).join("");
+          body = `<div class="pw-layout-marquee">
+            <div class="pw-marquee-row"><div class="pw-marquee-track">${r1}${r1}</div></div>
+            <div class="pw-marquee-row is-reverse"><div class="pw-marquee-track">${r2}${r2}</div></div>
+          </div>`;
+        } else if (cfg.layout === "bento") {
+          body = `<div class="pw-layout-bento">${items.map((it, i) => card(it, i === 0)).join("")}</div>`;
+        } else {
+          body = `<div class="pw-layout-masonry">${items.map(it => card(it, false)).join("")}</div>`;
+        }
+
+        document.getElementById("demoMount").innerHTML = `<style>${css()}</style>
+<section class="pw-root"><div class="pw-inner">
+  <div class="pw-header">
+    <div class="pw-eyebrow">${esc(cfg.eyebrow)}</div>
+    <h2 class="pw-heading">${esc(cfg.heading)}</h2>
+    <p class="pw-sub">${esc(cfg.subheading)}</p>
+  </div>
+  ${body}
+</div></section>`;
+      }
+
+      document.querySelectorAll("[data-layout]").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-layout]").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          cfg.layout = b.dataset.layout;
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-theme]").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-theme]").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          cfg.theme = b.dataset.theme;
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-vp]").forEach(b => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-vp]").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          document.getElementById("demoFrame").classList.toggle("mobile", b.dataset.vp === "mobile");
+        });
+      });
+
+      document.getElementById("btnUnlockPrompt").addEventListener("click", () => {
+        document.getElementById("unlockModal").classList.add("open");
+      });
+      document.getElementById("btnCloseUnlock").addEventListener("click", () => {
+        document.getElementById("unlockModal").classList.remove("open");
+      });
+      document.getElementById("unlockModal").addEventListener("click", e => {
+        if (e.target.id === "unlockModal") e.target.classList.remove("open");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
